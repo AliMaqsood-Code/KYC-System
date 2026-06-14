@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
-const { sendSuccess } = require('./utils/responseFormat');
+const { sendError, sendSuccess } = require('./utils/responseFormat');
 
 const app = express();
 
@@ -13,14 +13,21 @@ app.use(cors());
 app.use(express.json());
 
 // Routes
-const authRoutes = require('./routes/auth/login');
+const loginRoute = require('./routes/auth/login');
+const logoutRoute = require('./routes/auth/logout');
 
 // API
-app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/auth', loginRoute);
+app.use('/api/v1/auth', logoutRoute);
 
 // Health check endpoint
 app.get('/health', (req, res) => {
     sendSuccess(res, 200, 'Server is healthy', { status: 'Server is running' });
+});
+
+// Global error handler
+app.use((err, req, res, next) => {
+    return sendError(res, err.statusCode || 500, err.message || 'Server Error')
 });
 
 module.exports = app;

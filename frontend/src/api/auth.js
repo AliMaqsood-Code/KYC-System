@@ -1,0 +1,11 @@
+import axiosInstance from './axios';
+
+export const loginRequest = async (email, password) => {
+    const response = await axiosInstance.post('/auth/login', { email, password });
+    return response.data;
+};
+
+export const logoutRequest = async () => {
+    const response = await axiosInstance.post('/auth/logout');
+    return response.data;
+};
