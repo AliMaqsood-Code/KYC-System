@@ -15,10 +15,12 @@ app.use(express.json());
 // Routes
 const loginRoute = require('./routes/auth/login');
 const logoutRoute = require('./routes/auth/logout');
+const registerRoute = require('./routes/auth/register');
 
 // API
 app.use('/api/v1/auth', loginRoute);
 app.use('/api/v1/auth', logoutRoute);
+app.use('/api/v1/auth', registerRoute);
 
 // Health check endpoint
 app.get('/health', (req, res) => {

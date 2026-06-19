@@ -16,7 +16,7 @@ router.post('/login', loginValidation, async (req, res) => {
     }
 
     try{
-        const user = await Login(req);
+        const user = await Login(req.body.email);
         const isMatch = await comparePassword(req.body.password, user.password_hash);
 
         if (!isMatch){
