@@ -157,35 +157,41 @@ const Topbar = ({ title = 'Dashboard', notificationCount = 0 }) => {
                             <div
                                 style={{
                                     position: 'absolute',
-                                    top: 'calc(100% + 8px)',
+                                    top: 'calc(100% + 10px)',
                                     right: 0,
                                     backgroundColor: '#ffffff',
-                                    borderRadius: '8px',
-                                    boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
-                                    minWidth: '180px',
+                                    borderRadius: '10px',
+                                    border: '1px solid #E5E7EB',
+                                    boxShadow: '0 12px 32px rgba(6,34,82,0.16), 0 2px 8px rgba(6,34,82,0.06)',
+                                    minWidth: '190px',
                                     overflow: 'hidden',
                                     zIndex: 20,
+                                    padding: '6px',
                                 }}
                             >
                                 <button
                                     onClick={handleLogout}
+                                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#FEF2F2')}
+                                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                                     style={{
                                         display: 'flex',
                                         alignItems: 'center',
-                                        gap: '9px',
+                                        gap: '10px',
                                         width: '100%',
-                                        padding: '11px 14px',
+                                        padding: '10px 12px',
                                         background: 'none',
                                         border: 'none',
+                                        borderRadius: '6px',
                                         cursor: 'pointer',
                                         color: '#DC2626',
                                         fontSize: '13.5px',
-                                        fontWeight: 500,
+                                        fontWeight: 600,
                                         fontFamily: "'DM Sans', sans-serif",
                                         textAlign: 'left',
+                                        transition: 'background-color 0.15s ease',
                                     }}
                                 >
-                                    <LogOut size={15} strokeWidth={2} />
+                                    <LogOut size={16} strokeWidth={2} />
                                     Log Out
                                 </button>
                             </div>

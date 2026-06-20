@@ -4,7 +4,7 @@ const generatePassword = () =>{
     const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     const lower = 'abcdefghijklmnopqrstuvwxyz';
     const digits = '0123456789';
-    const special = '!@#$%^&*';
+    const special = '@_-';
     const all = upper + lower + digits + special;
 
     const pick = (set) => set[crypto.randomInt(set.length)];

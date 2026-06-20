@@ -2,7 +2,7 @@ import { Outlet } from 'react-router-dom';
 import Sidebar from './ui/sidebar';
 import Topbar from './ui/topbar';
 
-const Dashboard = () => {
+const DashboardLayout = () => {
     return (
         <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', backgroundColor: '#F4F5F7' }}>
             <Topbar title="Dashboard" />
@@ -25,4 +25,4 @@ const Dashboard = () => {
     );
 };
 
-export default Dashboard;
+export default DashboardLayout;
