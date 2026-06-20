@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ScanLine, Clock, FileText } from 'lucide-react';
-import InputField from '../components/ui/InputField';
-import Button from '../components/ui/Button';
-import FeatureItem from '../components/ui/FeatureItem';
-import ToastAlert from '../components/ui/ToastAlert';
-import VaultXLogo from '../components/ui/VaultXLogo';
+import InputField from '../components/ui/inputField';
+import Button from '../components/ui/button';
+import FeatureItem from '../components/ui/featureItem';
+import ToastAlert from '../components/ui/toastAlert';
+import VaultXLogo from '../components/ui/vaultXLogo';
 import useAuthStore from '../store/authStore';
 import useToast from '../hooks/useToast';
 import { loginRequest } from '../api/auth';
+import { ROUTES } from '../config/routes';
 
 const features = [
     {
@@ -43,7 +44,7 @@ const Login = () => {
         try {
             const res = await loginRequest(email, password);
             login(res.data.token, res.data.user);
-            navigate('/dashboard');
+            navigate(ROUTES.dashboard);
         } catch (err) {
             showToast(err.response?.data?.message || 'Something went wrong');
         } finally {

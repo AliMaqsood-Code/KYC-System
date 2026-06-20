@@ -1,18 +1,25 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import ProtectedRoute from './routes/ProtectedRoute';
-import Login from './pages/Login';
-import Dashboard from './pages/Dashboard';
+import ProtectedRoute from './routes/protectedRoute';
+import Login from './pages/login';
+import DashboardLayout from './components/dashboard';
+import DashboardHome from './pages/dashboardHome';
+import RegisterAgent from './pages/registerAgent';
+import { ANALYTICS_PREFIX } from './config/routes';
 
 function App() {
     return (
         <BrowserRouter>
             <Routes>
                 <Route path="/login" element={<Login />} />
-                <Route path="/dashboard" element={
+                <Route path={ANALYTICS_PREFIX} element={
                     <ProtectedRoute>
-                        <Dashboard />
+                        <DashboardLayout />
                     </ProtectedRoute>
-                } />
+                }>
+                    <Route index element={<Navigate to="dashboard" replace />} />
+                    <Route path="dashboard" element={<DashboardHome />} />
+                    <Route path="register-agent" element={<RegisterAgent />} />
+                </Route>
                 <Route path="*" element={<Navigate to="/login" replace />} />
             </Routes>
         </BrowserRouter>

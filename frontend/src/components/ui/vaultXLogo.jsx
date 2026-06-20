@@ -1,18 +1,18 @@
 import logo from '../../assets/logo.png';
 
-const VaultXLogo = () => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+const VaultXLogo = ({ compact = false }) => (
+    <div style={{ display: 'flex', alignItems: 'center', gap: compact ? '10px' : '12px' }}>
         <img
             src={logo}
             alt="VaultX Global"
             style={{
-                height: '60px',
+                height: compact ? '34px' : '60px',
             }}
         />
         <div>
             <p style={{
                 color: '#ffffff',
-                fontSize: '17px',
+                fontSize: compact ? '14px' : '17px',
                 fontWeight: 700,
                 letterSpacing: '0.08em',
                 lineHeight: 1.1,
@@ -22,7 +22,7 @@ const VaultXLogo = () => (
             </p>
             <p style={{
                 color: 'rgba(255,255,255,0.5)',
-                fontSize: '11px',
+                fontSize: compact ? '9.5px' : '11px',
                 letterSpacing: '0.18em',
                 fontWeight: 500,
                 margin: 0,
