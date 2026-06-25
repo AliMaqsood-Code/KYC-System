@@ -8,6 +8,7 @@ import ToastAlert from '../components/ui/toastAlert';
 import VaultXLogo from '../components/ui/vaultXLogo';
 import useAuthStore from '../store/authStore';
 import useToast from '../hooks/useToast';
+import allowedEmail from '../config/allowedEmail';
 import { loginRequest } from '../api/auth';
 import { ROUTES } from '../config/routes';
 
@@ -40,6 +41,13 @@ const Login = () => {
 
     const handleLogin = async (e) => {
         e.preventDefault();
+
+        const isAllowedEmail = allowedEmail.some((domain) => email.endsWith(domain));
+        if (!isAllowedEmail) {
+            showToast(`Email must end with one of: ${allowedEmail.join(', ')}`, 'error');
+            return;
+        }
+
         setLoading(true);
         try {
             const res = await loginRequest(email, password);

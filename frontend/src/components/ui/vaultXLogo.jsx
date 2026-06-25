@@ -1,4 +1,4 @@
-import logo from '../../assets/logo.png';
+import logo from '../../assets/logo2.png';
 
 const VaultXLogo = ({ compact = false }) => (
     <div style={{ display: 'flex', alignItems: 'center', gap: compact ? '10px' : '12px' }}>

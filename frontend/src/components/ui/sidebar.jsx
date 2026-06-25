@@ -68,7 +68,12 @@ const NAV_GROUPS = [
     {
         label: 'SYSTEM',
         items: [
-            { label: 'Settings', icon: Settings, roles: ['super_admin'] },
+            { label: 'Settings', icon: Settings, 
+                children: [{
+                    label: 'Change Password',
+                    path: ROUTES.changePassword,
+                }]
+            },
             { label: 'Integrations', icon: Plug, roles: ['super_admin'] },
             { label: 'System Logs', icon: Terminal, roles: ['super_admin'] },
         ],

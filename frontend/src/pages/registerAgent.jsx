@@ -4,7 +4,8 @@ import Button from '../components/ui/button';
 import ToastAlert from '../components/ui/toastAlert';
 import Skeleton from '../components/ui/skeleton';
 import useToast from '../hooks/useToast';
-import { registerAgentRequest } from '../api/register';
+import allowedEmail from '../config/allowedEmail';
+import { registerAgentRequest } from '../api/auth';
 
 const RegisterAgent = () => {
     const { toast, showToast, hideToast } = useToast();
@@ -21,6 +22,13 @@ const RegisterAgent = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        const isAllowedEmail = allowedEmail.some((domain) => email.endsWith(domain));
+        if (!isAllowedEmail) {
+            showToast(`Email must end with one of: ${allowedEmail.join(', ')}`, 'error');
+            return;
+        }
+
         setLoading(true);
         try {
             const res = await registerAgentRequest(fullName, email);
