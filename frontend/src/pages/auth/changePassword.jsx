@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
-import InputField from '../components/ui/inputField';
-import Button from '../components/ui/button';
-import ToastAlert from '../components/ui/toastAlert';
-import Skeleton from '../components/ui/skeleton';
-import useToast from '../hooks/useToast';
-import { changePasswordRequest } from '../api/auth';
+import InputField from '../../components/ui/inputField';
+import Button from '../../components/ui/button';
+import ToastAlert from '../../components/ui/toastAlert';
+import Skeleton from '../../components/ui/skeleton';
+import useToast from '../../hooks/useToast';
+import { changePasswordRequest } from '../../api/auth';
 
 const ChangePassword = () => {
     const { toast, showToast, hideToast } = useToast();

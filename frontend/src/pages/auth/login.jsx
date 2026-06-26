@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ScanLine, Clock, FileText } from 'lucide-react';
-import InputField from '../components/ui/inputField';
-import Button from '../components/ui/button';
-import FeatureItem from '../components/ui/featureItem';
-import ToastAlert from '../components/ui/toastAlert';
-import VaultXLogo from '../components/ui/vaultXLogo';
-import useAuthStore from '../store/authStore';
-import useToast from '../hooks/useToast';
-import allowedEmail from '../config/allowedEmail';
-import { loginRequest } from '../api/auth';
-import { ROUTES } from '../config/routes';
+import InputField from '../../components/ui/inputField';
+import Button from '../../components/ui/button';
+import FeatureItem from '../../components/ui/featureItem';
+import ToastAlert from '../../components/ui/toastAlert';
+import VaultXLogo from '../../components/ui/vaultXLogo';
+import useAuthStore from '../../store/authStore';
+import useToast from '../../hooks/useToast';
+import allowedEmail from '../../config/allowedEmail';
+import { loginRequest } from '../../api/auth';
+import { ROUTES } from '../../config/routes';
 
 const features = [
     {
@@ -231,7 +231,7 @@ const Login = () => {
                     <div style={{ textAlign: 'center', marginTop: '16px' }}>
                         <a
                             href="#"
-                            onClick={(e) => e.preventDefault()}
+                            onClick={(e) => { e.preventDefault(); navigate(ROUTES.forgotPassword); }}
                             style={{
                                 color: '#0363DC',
                                 fontSize: '14px',

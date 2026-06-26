@@ -19,3 +19,8 @@ export const changePasswordRequest = async (oldPassword, newPassword, confirmPas
     const response = await axiosInstance.post('/auth/change-password', { oldPassword, newPassword, confirmPassword });
     return response.data;
 };
+
+export const forgotPasswordRequest = async (email) => {
+    const response = await axiosInstance.post('/auth/forgot-password', { email });
+    return response.data;
+};

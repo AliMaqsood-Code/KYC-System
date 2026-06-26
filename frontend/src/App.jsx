@@ -1,10 +1,11 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import ProtectedRoute from './routes/protectedRoute';
-import Login from './pages/login';
+import Login from './pages/auth/login';
 import DashboardLayout from './components/dashboard';
 import DashboardHome from './pages/dashboardHome';
-import RegisterAgent from './pages/registerAgent';
-import ChangePassword from './pages/changePassword';
+import RegisterAgent from './pages/auth/registerAgent';
+import ChangePassword from './pages/auth/changePassword';
+import ForgotPassword from './pages/auth/forgotPassword';
 import { ANALYTICS_PREFIX } from './config/routes';
 
 function App() {
@@ -12,6 +13,7 @@ function App() {
         <BrowserRouter>
             <Routes>
                 <Route path="/login" element={<Login />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
                 <Route path={ANALYTICS_PREFIX} element={
                     <ProtectedRoute>
                         <DashboardLayout />

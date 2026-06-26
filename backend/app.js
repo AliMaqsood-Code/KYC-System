@@ -17,12 +17,14 @@ const loginRoute = require('./routes/auth/login');
 const logoutRoute = require('./routes/auth/logout');
 const registerRoute = require('./routes/auth/register');
 const changePasswordRoute = require('./routes/auth/changePassword');
+const forgotPasswordRoute = require('./routes/auth/forgotPassword');
 
 // API
 app.use('/api/v1/auth', loginRoute);
 app.use('/api/v1/auth', logoutRoute);
 app.use('/api/v1/auth', registerRoute);
 app.use('/api/v1/auth', changePasswordRoute);
+app.use('/api/v1/auth', forgotPasswordRoute);
 
 // Health check endpoint
 app.get('/health', (req, res) => {
