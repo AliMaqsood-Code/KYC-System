@@ -3,14 +3,18 @@ import {create} from 'zustand';
 const useAuthStore = create((set) => ({
     token: localStorage.getItem('token') || null,
     user: JSON.parse(localStorage.getItem('user')) || null,
-    
-    login: (token, user) =>{
+    notification: null,
+
+    setNotification: (message, type = 'error') => set({ notification: { message, type } }),
+    clearNotification: () => set({ notification: null }),
+
+    login: (token, user) => {
         localStorage.setItem('token', token);
         localStorage.setItem('user', JSON.stringify(user));
         set({token, user});
     },
 
-    logout: () =>{
+    logout: () => {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         set({token: null, user: null});
@@ -23,7 +27,6 @@ const useAuthStore = create((set) => ({
             return { user: updatedUser };
         });
     },
-
 }));
 
 export default useAuthStore;

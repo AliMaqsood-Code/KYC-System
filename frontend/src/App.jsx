@@ -1,4 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import ToastAlert from './components/ui/toastAlert';
+import useAuthStore from './store/authStore';
 import ProtectedRoute from './routes/protectedRoute';
 import Login from './pages/auth/login';
 import DashboardLayout from './components/dashboard';
@@ -9,8 +11,18 @@ import ForgotPassword from './pages/auth/forgotPassword';
 import { ANALYTICS_PREFIX } from './config/routes';
 
 function App() {
+    const notification = useAuthStore((state) => state.notification);
+    const clearNotification = useAuthStore((state) => state.clearNotification);
+
     return (
         <BrowserRouter>
+            {notification && (
+                <ToastAlert
+                    message={notification.message}
+                    type={notification.type}
+                    onClose={clearNotification}
+                />
+            )}
             <Routes>
                 <Route path="/login" element={<Login />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />

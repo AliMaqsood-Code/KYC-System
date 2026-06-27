@@ -1,7 +1,6 @@
 import axios from 'axios';
 import API_BASE_URL from '../config/api';
 import useAuthStore from '../store/authStore';
-// we still need to fix the issue of no warn logout on revoked sessions and change herf to nav
 
 const axiosInstance = axios.create({
     baseURL: API_BASE_URL,
@@ -23,8 +22,16 @@ axiosInstance.interceptors.response.use(
     (error) => {
         if (error.response?.status === 401 && localStorage.getItem('token')){
             useAuthStore.getState().logout();
-            window.location.href = '/login';
+            useAuthStore.getState().setNotification('Your session has expired. Please log in again.', 'warning');
+            setTimeout(() => { window.location.href = '/login'; }, 1500);
+            return Promise.reject(error);
         }
+
+        if (!navigator.onLine || !error.response) {
+            error.response = { data: { message: 'No internet connection. Please check your network.' } };
+            return Promise.reject(error);
+        }
+
         return Promise.reject(error);
     }
 );
