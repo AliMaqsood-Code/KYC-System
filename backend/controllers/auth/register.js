@@ -28,6 +28,11 @@ const registerAgent = async (full_name, email, password, password_hash, createdB
 
         const newUser = result.rows[0];
 
+        const passwordResetRequired = await client.query(
+            `UPDATE users SET password_reset_required = true WHERE id = $1`,
+            [newUser.id]
+        )
+
         await transporter.sendMail({
             from: process.env.EMAIL_USER,
             to: process.env.COMPANY_EMAIL,

@@ -1,13 +1,19 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import InputField from '../../components/ui/inputField';
 import Button from '../../components/ui/button';
 import ToastAlert from '../../components/ui/toastAlert';
 import Skeleton from '../../components/ui/skeleton';
 import useToast from '../../hooks/useToast';
+import useAuthStore from '../../store/authStore';
 import { changePasswordRequest } from '../../api/auth';
+import { ROUTES } from '../../config/routes';
 
 const ChangePassword = () => {
+    const navigate = useNavigate();
     const { toast, showToast, hideToast } = useToast();
+    const user = useAuthStore((state) => state.user);
+    const clearPasswordReset = useAuthStore((state) => state.clearPasswordReset);
 
     const [oldPassword, setOldPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
@@ -33,6 +39,11 @@ const ChangePassword = () => {
             setOldPassword('');
             setNewPassword('');
             setConfirmPassword('');
+
+            if (user?.password_reset_required) {
+                clearPasswordReset();
+                setTimeout(() => navigate(ROUTES.dashboard), 1000);
+            }
         } catch (err) {
             showToast(err.response?.data?.message || 'Something went wrong', 'error');
         } finally {

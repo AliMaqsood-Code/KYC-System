@@ -15,6 +15,7 @@ CREATE Table users(
             'inactive',
             'suspended'
         )),
+    password_reset_required BOOLEAN NOT NULL DEFAULT FALSE,
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     last_login_at TIMESTAMPTZ DEFAULT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),

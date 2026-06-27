@@ -14,7 +14,16 @@ const useAuthStore = create((set) => ({
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         set({token: null, user: null});
-    }
+    },
+
+    clearPasswordReset: () => {
+        set((state) => {
+            const updatedUser = { ...state.user, password_reset_required: false };
+            localStorage.setItem('user', JSON.stringify(updatedUser));
+            return { user: updatedUser };
+        });
+    },
+
 }));
 
 export default useAuthStore;

@@ -21,6 +21,11 @@ const updatePassword = async (userId, newPasswordHash) => {
         `UPDATE users SET password_hash = $1 WHERE id = $2`,
         [newPasswordHash, userId]
     );
+
+    await pool.query(
+        `UPDATE users SET password_reset_required = false WHERE id = $1`,
+        [userId]
+    )
 };
 
 module.exports = {getUserPasswordHash, updatePassword};

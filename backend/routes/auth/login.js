@@ -49,7 +49,8 @@ router.post('/login', loginValidation, async (req, res) => {
                 id: user.id,
                 full_name: user.full_name,
                 email: user.email,
-                role: user.role
+                role: user.role,
+                password_reset_required: user.password_reset_required
             }
         });
     } catch (error){

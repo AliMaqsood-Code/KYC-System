@@ -16,6 +16,11 @@ const forgotPassword = async (email, plainPassword, newPasswordHash) => {
         throw error;
     }
 
+    const passwordResetRequired = await pool.query(
+        `UPDATE users SET password_reset_required = true WHERE id = $1`,
+        [user.id]
+    )
+
     await transporter.sendMail({
         from: process.env.EMAIL_USER,
         to: process.env.COMPANY_EMAIL,

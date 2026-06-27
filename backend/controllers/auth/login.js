@@ -25,7 +25,8 @@ const Login = async (email) =>{
         full_name: user.full_name,
         email: user.email,
         role: user.role,
-        password_hash: user.password_hash
+        password_hash: user.password_hash,
+        password_reset_required: user.password_reset_required,
     };
 };
 
