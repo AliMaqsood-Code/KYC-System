@@ -41,6 +41,7 @@ build/Release
 test/
 node_modules/
 jspm_packages/
+next.txt
 
 # Snowpack dependency directory (https://snowpack.dev/)
 web_modules/

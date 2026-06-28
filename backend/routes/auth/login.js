@@ -6,6 +6,7 @@ const {Login} = require('../../controllers/auth/login');
 const {comparePassword, tokenHash} = require('../../utils/hashing');
 const {createSession} = require('../../controllers/auth/createSession');
 const {updateLastLogin} = require('../../controllers/auth/updateLastLogin');
+const {initAgentStatus} = require('../../controllers/agentStatus/loginStatus');
 const {sendSuccess, sendError} = require('../../utils/responseFormat');
 const jwt = require('jsonwebtoken');
 
@@ -32,7 +33,7 @@ router.post('/login', loginValidation, async (req, res) => {
         const hashedToken = tokenHash(token);
         const expiresAt = new Date(Date.now() + 8*60*60*1000 );
 
-        await Promise.all([
+        const [, , agentStatus] = await Promise.all([
             createSession(
                 user.id,
                 hashedToken,
@@ -40,7 +41,8 @@ router.post('/login', loginValidation, async (req, res) => {
                 req.headers['user-agent'] || 'Unknown',
                 expiresAt
             ),
-            updateLastLogin(user.id)
+            updateLastLogin(user.id),
+            initAgentStatus(user.id)
         ]);
 
         return sendSuccess(res, 200, 'Login successful',{
@@ -50,9 +52,11 @@ router.post('/login', loginValidation, async (req, res) => {
                 full_name: user.full_name,
                 email: user.email,
                 role: user.role,
-                password_reset_required: user.password_reset_required
-            }
+                password_reset_required: user.password_reset_required,
+            },
+            agentStatus
         });
+
     } catch (error){
         return sendError(res, error.statusCode || 500, error.message || 'Server Error');
     }

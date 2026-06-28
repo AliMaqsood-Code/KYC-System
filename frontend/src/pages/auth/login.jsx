@@ -33,6 +33,7 @@ const features = [
 const Login = () => {
     const navigate = useNavigate();
     const login = useAuthStore((state) => state.login);
+    const setAgentStatus = useAuthStore((state) => state.setAgentStatus);
     const { toast, showToast, hideToast } = useToast();
 
     const [email, setEmail] = useState('');
@@ -52,7 +53,13 @@ const Login = () => {
         try {
             const res = await loginRequest(email, password);
             login(res.data.token, res.data.user);
-            navigate(ROUTES.dashboard);
+            setAgentStatus(res.data.agentStatus);
+
+            if (res.data.user.password_reset_required) {
+                navigate(ROUTES.changePassword);
+            } else {
+                navigate(ROUTES.dashboard);
+            }
         } catch (err) {
             showToast(err.response?.data?.message || 'Something went wrong');
         } finally {

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Bell, ChevronDown, LogOut } from 'lucide-react';
 import useAuthStore from '../../store/authStore';
 import { logoutRequest } from '../../api/auth';
+import { updateStatusRequest } from '../../api/status';
 import VaultXLogo from './vaultXLogo';
 
 const ROLE_LABELS = {
@@ -13,6 +14,15 @@ const ROLE_LABELS = {
     trainee: 'Trainee',
 };
 
+const STATUS_CONFIG = {
+    idle:    { label: 'Idle',    color: '#16A34A' },
+    lunch:   { label: 'Lunch',   color: '#D97706' },
+    break:   { label: 'Break',   color: '#D97706' },
+    offline: { label: 'Offline', color: '#6B7280' },
+};
+
+const SELECTABLE_STATUSES = ['idle', 'lunch', 'break'];
+
 const initialsOf = (name = '') =>
     name
         .split(' ')
@@ -21,11 +31,46 @@ const initialsOf = (name = '') =>
         .map((part) => part[0]?.toUpperCase())
         .join('');
 
+const StatusDot = ({ color }) => (
+    <span style={{
+        width: '8px',
+        height: '8px',
+        borderRadius: '50%',
+        backgroundColor: color,
+        display: 'inline-block',
+        flexShrink: 0,
+    }} />
+);
+
 const Topbar = ({ title = 'Dashboard', notificationCount = 0 }) => {
     const navigate = useNavigate();
     const user = useAuthStore((state) => state.user);
     const logout = useAuthStore((state) => state.logout);
+    const agentStatus = useAuthStore((state) => state.agentStatus);
+    const setAgentStatus = useAuthStore((state) => state.setAgentStatus);
+    const setNotification = useAuthStore((state) => state.setNotification);
+
     const [menuOpen, setMenuOpen] = useState(false);
+    const [statusOpen, setStatusOpen] = useState(false);
+    const [statusLoading, setStatusLoading] = useState(false);
+
+    const currentStatus = agentStatus?.status || 'offline';
+    const currentConfig = STATUS_CONFIG[currentStatus] || STATUS_CONFIG.offline;
+
+    const handleStatusChange = async (status) => {
+        if (status === currentStatus || statusLoading) return;
+        setStatusLoading(true);
+        setStatusOpen(false);
+        try {
+            const res = await updateStatusRequest(status);
+            setAgentStatus(res.data.agentStatus);
+            setNotification(`Status updated to ${STATUS_CONFIG[status].label}`, 'success');
+        } catch {
+            setNotification('Failed to update status. Please try again.', 'error');
+        } finally {
+            setStatusLoading(false);
+        }
+    };
 
     const handleLogout = async () => {
         try {
@@ -55,19 +100,92 @@ const Topbar = ({ title = 'Dashboard', notificationCount = 0 }) => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
                 <VaultXLogo compact />
                 <div style={{ width: '1px', height: '28px', backgroundColor: 'rgba(255,255,255,0.12)' }} />
-                <h1
-                    style={{
-                        color: '#ffffff',
-                        fontSize: '16px',
-                        fontWeight: 600,
-                        margin: 0,
-                    }}
-                >
+                <h1 style={{ color: '#ffffff', fontSize: '16px', fontWeight: 600, margin: 0 }}>
                     {title}
                 </h1>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+
+                {/* Status Selector */}
+                <div style={{ position: 'relative' }}>
+                    <button
+                        onClick={() => setStatusOpen((prev) => !prev)}
+                        disabled={statusLoading}
+                        style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '7px',
+                            background: 'rgba(255,255,255,0.08)',
+                            border: '1px solid rgba(255,255,255,0.12)',
+                            borderRadius: '20px',
+                            padding: '5px 12px',
+                            cursor: statusLoading ? 'not-allowed' : 'pointer',
+                            opacity: statusLoading ? 0.6 : 1,
+                        }}
+                    >
+                        <StatusDot color={currentConfig.color} />
+                        <span style={{ color: '#ffffff', fontSize: '12.5px', fontWeight: 500 }}>
+                            {currentConfig.label}
+                        </span>
+                        <ChevronDown size={13} strokeWidth={2} color="rgba(255,255,255,0.6)" />
+                    </button>
+
+                    {statusOpen && (
+                        <>
+                            <div
+                                onClick={() => setStatusOpen(false)}
+                                style={{ position: 'fixed', inset: 0, zIndex: 10 }}
+                            />
+                            <div style={{
+                                position: 'absolute',
+                                top: 'calc(100% + 8px)',
+                                right: 0,
+                                backgroundColor: '#ffffff',
+                                borderRadius: '10px',
+                                border: '1px solid #E5E7EB',
+                                boxShadow: '0 12px 32px rgba(6,34,82,0.16), 0 2px 8px rgba(6,34,82,0.06)',
+                                minWidth: '150px',
+                                overflow: 'hidden',
+                                zIndex: 20,
+                                padding: '6px',
+                            }}>
+                                {SELECTABLE_STATUSES.map((key) => {
+                                    const config = STATUS_CONFIG[key];
+                                    return (
+                                        <button
+                                            key={key}
+                                            onClick={() => handleStatusChange(key)}
+                                            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F9FAFB')}
+                                            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = currentStatus === key ? '#F0F9FF' : 'transparent')}
+                                            style={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '10px',
+                                                width: '100%',
+                                                padding: '9px 12px',
+                                                background: currentStatus === key ? '#F0F9FF' : 'transparent',
+                                                border: 'none',
+                                                borderRadius: '6px',
+                                                cursor: 'pointer',
+                                                fontSize: '13px',
+                                                fontWeight: currentStatus === key ? 600 : 500,
+                                                color: '#062252',
+                                                fontFamily: "'DM Sans', sans-serif",
+                                                textAlign: 'left',
+                                            }}
+                                        >
+                                            <StatusDot color={config.color} />
+                                            {config.label}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </>
+                    )}
+                </div>
+
+                {/* Bell */}
                 <button
                     style={{
                         position: 'relative',
@@ -82,24 +200,22 @@ const Topbar = ({ title = 'Dashboard', notificationCount = 0 }) => {
                 >
                     <Bell size={19} strokeWidth={2} />
                     {notificationCount > 0 && (
-                        <span
-                            style={{
-                                position: 'absolute',
-                                top: '2px',
-                                right: '2px',
-                                backgroundColor: '#DC2626',
-                                color: '#ffffff',
-                                fontSize: '10px',
-                                fontWeight: 700,
-                                borderRadius: '999px',
-                                minWidth: '15px',
-                                height: '15px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                padding: '0 3px',
-                            }}
-                        >
+                        <span style={{
+                            position: 'absolute',
+                            top: '2px',
+                            right: '2px',
+                            backgroundColor: '#DC2626',
+                            color: '#ffffff',
+                            fontSize: '10px',
+                            fontWeight: 700,
+                            borderRadius: '999px',
+                            minWidth: '15px',
+                            height: '15px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            padding: '0 3px',
+                        }}>
                             {notificationCount}
                         </span>
                     )}
@@ -107,6 +223,7 @@ const Topbar = ({ title = 'Dashboard', notificationCount = 0 }) => {
 
                 <div style={{ width: '1px', height: '28px', backgroundColor: 'rgba(255,255,255,0.12)' }} />
 
+                {/* User Menu */}
                 <div style={{ position: 'relative' }}>
                     <button
                         onClick={() => setMenuOpen((prev) => !prev)}
@@ -120,21 +237,19 @@ const Topbar = ({ title = 'Dashboard', notificationCount = 0 }) => {
                             padding: '4px 6px',
                         }}
                     >
-                        <div
-                            style={{
-                                width: '36px',
-                                height: '36px',
-                                borderRadius: '50%',
-                                backgroundColor: '#0363DC',
-                                color: '#ffffff',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                fontSize: '13px',
-                                fontWeight: 700,
-                                flexShrink: 0,
-                            }}
-                        >
+                        <div style={{
+                            width: '36px',
+                            height: '36px',
+                            borderRadius: '50%',
+                            backgroundColor: '#0363DC',
+                            color: '#ffffff',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '13px',
+                            fontWeight: 700,
+                            flexShrink: 0,
+                        }}>
                             {initialsOf(user?.full_name) || 'U'}
                         </div>
                         <div style={{ textAlign: 'left' }}>
@@ -154,21 +269,19 @@ const Topbar = ({ title = 'Dashboard', notificationCount = 0 }) => {
                                 onClick={() => setMenuOpen(false)}
                                 style={{ position: 'fixed', inset: 0, zIndex: 10 }}
                             />
-                            <div
-                                style={{
-                                    position: 'absolute',
-                                    top: 'calc(100% + 10px)',
-                                    right: 0,
-                                    backgroundColor: '#ffffff',
-                                    borderRadius: '10px',
-                                    border: '1px solid #E5E7EB',
-                                    boxShadow: '0 12px 32px rgba(6,34,82,0.16), 0 2px 8px rgba(6,34,82,0.06)',
-                                    minWidth: '190px',
-                                    overflow: 'hidden',
-                                    zIndex: 20,
-                                    padding: '6px',
-                                }}
-                            >
+                            <div style={{
+                                position: 'absolute',
+                                top: 'calc(100% + 10px)',
+                                right: 0,
+                                backgroundColor: '#ffffff',
+                                borderRadius: '10px',
+                                border: '1px solid #E5E7EB',
+                                boxShadow: '0 12px 32px rgba(6,34,82,0.16), 0 2px 8px rgba(6,34,82,0.06)',
+                                minWidth: '190px',
+                                overflow: 'hidden',
+                                zIndex: 20,
+                                padding: '6px',
+                            }}>
                                 <button
                                     onClick={handleLogout}
                                     onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#FEF2F2')}
