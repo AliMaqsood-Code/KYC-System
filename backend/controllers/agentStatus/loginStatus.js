@@ -15,7 +15,7 @@ const initAgentStatus = async (userId) => {
     );
 
     const result = await pool.query(
-        `SELECT status, is_available 
+        `SELECT status, is_available, updated_at 
         FROM agent_current_status 
         WHERE user_id = $1`,
         [userId]

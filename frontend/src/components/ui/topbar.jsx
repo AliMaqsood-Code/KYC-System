@@ -4,6 +4,7 @@ import { Bell, ChevronDown, LogOut } from 'lucide-react';
 import useAuthStore from '../../store/authStore';
 import { logoutRequest } from '../../api/auth';
 import { updateStatusRequest } from '../../api/status';
+import useStatusTimer from '../../hooks/useStatusTimer';
 import VaultXLogo from './vaultXLogo';
 
 const ROLE_LABELS = {
@@ -56,6 +57,10 @@ const Topbar = ({ title = 'Dashboard', notificationCount = 0 }) => {
 
     const currentStatus = agentStatus?.status || 'offline';
     const currentConfig = STATUS_CONFIG[currentStatus] || STATUS_CONFIG.offline;
+    const { display: statusTimer, elapsed: statusElapsed } = useStatusTimer(agentStatus?.updated_at);
+
+    const STATUS_LIMITS = { break: 15 * 60, lunch: 30 * 60 };
+    const isOverLimit = STATUS_LIMITS[currentStatus] && statusElapsed >= STATUS_LIMITS[currentStatus];
 
     const handleStatusChange = async (status) => {
         if (status === currentStatus || statusLoading) return;
@@ -127,6 +132,15 @@ const Topbar = ({ title = 'Dashboard', notificationCount = 0 }) => {
                         <StatusDot color={currentConfig.color} />
                         <span style={{ color: '#ffffff', fontSize: '12.5px', fontWeight: 500 }}>
                             {currentConfig.label}
+                        </span>
+
+                        <span style={{
+                            color: isOverLimit ? '#F87171' : 'rgba(255,255,255,0.45)',
+                            fontSize: '11px',
+                            fontWeight: isOverLimit ? 600 : 400,
+                            transition: 'color 0.3s ease',
+                        }}>
+                            {statusTimer}
                         </span>
                         <ChevronDown size={13} strokeWidth={2} color="rgba(255,255,255,0.6)" />
                     </button>
