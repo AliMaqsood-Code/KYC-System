@@ -28,7 +28,7 @@ const useActivityMonitor = (isAuthenticated) => {
         } finally {
             logout();
             setNotification('You were logged out due to inactivity.', 'warning');
-            window.location.href = '/login';
+            setTimeout(() => { window.location.href = '/login'; }, 1500);
         }
     };
 
