@@ -12,6 +12,7 @@ CREATE TABLE agent_current_status (
     user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     status agent_status_enum NOT NULL DEFAULT 'offline',
     is_available BOOLEAN NOT NULL DEFAULT false,
+    last_heartbeat_at TIMESTAMPTZ DEFAULT NULL,
     queue_type VARCHAR(20) DEFAULT NULL,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
