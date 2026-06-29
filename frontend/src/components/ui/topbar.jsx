@@ -65,8 +65,8 @@ const Topbar = ({ title = 'Dashboard', notificationCount = 0 }) => {
             const res = await updateStatusRequest(status);
             setAgentStatus(res.data.agentStatus);
             setNotification(`Status updated to ${STATUS_CONFIG[status].label}`, 'success');
-        } catch {
-            setNotification('Failed to update status. Please try again.', 'error');
+        } catch (err) {
+            setNotification(err.response?.data?.message || 'Failed to update status. Please try again.', 'error');
         } finally {
             setStatusLoading(false);
         }
