@@ -8,6 +8,7 @@ import DashboardHome from './pages/dashboardHome';
 import RegisterAgent from './pages/auth/registerAgent';
 import ChangePassword from './pages/auth/changePassword';
 import ForgotPassword from './pages/auth/forgotPassword';
+import AllAgents from './pages/admin/allAgents';
 import { ANALYTICS_PREFIX } from './config/routes';
 
 function App() {
@@ -35,6 +36,7 @@ function App() {
                     <Route path="dashboard" element={<DashboardHome />} />
                     <Route path="register-agent" element={<RegisterAgent />} />
                     <Route path="change-password" element={<ChangePassword />} />
+                    <Route path="agents" element={<AllAgents />} />
                 </Route>
                 <Route path="*" element={<Navigate to="/login" replace />} />
             </Routes>

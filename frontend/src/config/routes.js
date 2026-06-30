@@ -6,4 +6,5 @@ export const ROUTES = {
     registerAgent: `${ANALYTICS_PREFIX}/register-agent`,
     changePassword: `${ANALYTICS_PREFIX}/change-password`,
     forgotPassword: '/forgot-password',
+    allAgents: `${ANALYTICS_PREFIX}/agents`,
 };

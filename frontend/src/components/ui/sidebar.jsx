@@ -38,7 +38,7 @@ const NAV_GROUPS = [
                         path: ROUTES.registerAgent,
                         roles: ['super_admin'],
                     },
-                    { label: 'All Users', roles: ['super_admin', 'admin'] },
+                    { label: 'All Agents', path: ROUTES.allAgents, roles: ['super_admin', 'admin'] },
                 ],
             },
             { label: 'Permissions', icon: ShieldCheck, roles: ['super_admin'] },

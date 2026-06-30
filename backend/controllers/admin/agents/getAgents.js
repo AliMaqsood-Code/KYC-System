@@ -2,8 +2,9 @@ const pool = require('../../../config/database');
 const { parsePagination, paginationMeta } = require('../../../utils/pagination');
 
 const ALLOWED_ROLES = ['super_admin', 'admin', 'senior_agent', 'agent', 'trainee'];
-const ALLOWED_STATUSES = ['active', 'inactive'];
-const ALLOWED_SORT = ['full_name', 'role', 'status', 'last_login_at', 'created_at'];
+const ALLOWED_ACCOUNT_STATUSES = ['active', 'inactive'];
+const ALLOWED_AGENT_STATUSES = ['idle', 'break', 'lunch', 'offline'];
+const ALLOWED_SORT = ['full_name', 'role', 'status', 'last_login_at', 'created_at', 'status_updated_at'];
 const ALLOWED_ORDER = ['asc', 'desc'];
 
 const getAgents = async (query, requesterRole) => {
@@ -11,7 +12,8 @@ const getAgents = async (query, requesterRole) => {
 
     const search = query.search?.trim() || null;
     const roles = query.role?.split(',').filter(r => ALLOWED_ROLES.includes(r)) || [];
-    const statuses = query.status?.split(',').filter(s => ALLOWED_STATUSES.includes(s)) || [];
+    const accountStatuses = query.status?.split(',').filter(s => ALLOWED_ACCOUNT_STATUSES.includes(s)) || [];
+    const agentStatuses = query.agentStatus?.split(',').filter(s => ALLOWED_AGENT_STATUSES.includes(s)) || [];
     const sortBy = ALLOWED_SORT.includes(query.sortBy) ? query.sortBy : 'full_name';
     const order = ALLOWED_ORDER.includes(query.order?.toLowerCase()) ? query.order.toLowerCase() : 'asc';
 
@@ -35,21 +37,35 @@ const getAgents = async (query, requesterRole) => {
         }
     }
 
-    if (statuses.length > 0) {
-        params.push(statuses);
+    if (accountStatuses.length > 0) {
+        params.push(accountStatuses);
         conditions.push(`u.status = ANY($${params.length}::text[])`);
+    }
+
+    if (agentStatuses.length > 0) {
+        params.push(agentStatuses);
+        conditions.push(`acs.status = ANY($${params.length}::agent_status_enum[])`);
     }
 
     const whereClause = `WHERE ${conditions.join(' AND ')}`;
 
     const countResult = await pool.query(
-        `SELECT COUNT(*) FROM users u ${whereClause}`,
+        `SELECT COUNT(*)
+        FROM users u
+        LEFT JOIN agent_current_status acs ON acs.user_id = u.id
+        ${whereClause}`,
         params
     );
     const total = parseInt(countResult.rows[0].count);
 
     const offset = (page - 1) * limit;
     params.push(limit, offset);
+
+    const sortColumn = sortBy === 'status_updated_at' ? 'acs.updated_at' : `u.${sortBy}`;
+
+    const orderClause = sortBy === 'status_updated_at'
+        ? `CASE WHEN acs.status = 'offline' OR acs.status IS NULL THEN 1 ELSE 0 END, acs.updated_at ${order}`
+        : `${sortColumn} ${order}`;
 
     const result = await pool.query(
         `SELECT
@@ -66,7 +82,7 @@ const getAgents = async (query, requesterRole) => {
         FROM users u
         LEFT JOIN agent_current_status acs ON acs.user_id = u.id
         ${whereClause}
-        ORDER BY u.${sortBy} ${order}
+        ORDER BY ${orderClause}
         LIMIT $${params.length - 1} OFFSET $${params.length}`,
         params
     );
