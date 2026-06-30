@@ -14,15 +14,21 @@ const authMiddleware = async (req, res, next) => {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
         const hashedToken = tokenHash(token);
         const result = await pool.query(
-            `SELECT * FROM user_sessions
-            WHERE token_hash = $1
-            AND revoked_at is NULL
-            AND expires_at > NOW()`,
+            `SELECT s.*, u.status as user_status
+            FROM user_sessions s
+            JOIN users u ON u.id = s.user_id
+            WHERE s.token_hash = $1
+            AND s.revoked_at IS NULL
+            AND s.expires_at > NOW()`,
             [hashedToken]
         );
 
         if (result.rows.length === 0){
             return sendError(res, 401, 'Session expired or revoked. Please login again.');
+        }
+
+        if (result.rows[0].user_status !== 'active') {
+            return sendError(res, 401, 'Your account has been deactivated. Please contact your administrator.');
         }
 
         req.user = decoded;

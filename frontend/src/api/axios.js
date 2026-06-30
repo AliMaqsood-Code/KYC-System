@@ -21,8 +21,15 @@ axiosInstance.interceptors.response.use(
     (response) => response,
     (error) => {
         if (error.response?.status === 401 && localStorage.getItem('token')){
-            useAuthStore.getState().logout();
-            useAuthStore.getState().setNotification('Your session has expired. Please log in again.', 'warning');
+            const store = useAuthStore.getState();
+
+            if (store.isLoggingOut) {
+                return Promise.reject(error);
+            }
+
+            store.setLoggingOut(true);
+            store.logout();
+            store.setNotification('Your session has expired. Please log in again.', 'warning');
             setTimeout(() => { window.location.href = '/login'; }, 1500);
             return Promise.reject(error);
         }

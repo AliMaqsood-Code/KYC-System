@@ -18,8 +18,9 @@ const logoutRoute = require('./routes/auth/logout');
 const registerRoute = require('./routes/auth/register');
 const changePasswordRoute = require('./routes/auth/changePassword');
 const forgotPasswordRoute = require('./routes/auth/forgotPassword');
-const agentStatusRoute = require('./routes/agentStatus/Status');
+const agentStatusRoute = require('./routes/agentStatus/status');
 const heartbeatRoute = require('./routes/agentStatus/heartbeat');
+const adminAgentRoute = require('./routes/admin/agent');
 
 // API
 app.use('/api/v1/auth', loginRoute);
@@ -29,6 +30,7 @@ app.use('/api/v1/auth', changePasswordRoute);
 app.use('/api/v1/auth', forgotPasswordRoute);
 app.use('/api/v1/agent', agentStatusRoute);
 app.use('/api/v1/agent', heartbeatRoute);
+app.use('/api/v1/admin', adminAgentRoute);
 
 // Health check endpoint
 app.get('/health', (req, res) => {

@@ -5,6 +5,7 @@ const useAuthStore = create((set) => ({
     user: JSON.parse(localStorage.getItem('user')) || null,
     agentStatus: JSON.parse(localStorage.getItem('agentStatus')) || null,
     notification: null,
+    isLoggingOut: false,
 
     setNotification: (message, type = 'error') => set({ notification: { message, type } }),
     clearNotification: () => set({ notification: null }),
@@ -24,8 +25,10 @@ const useAuthStore = create((set) => ({
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         localStorage.removeItem('agentStatus');
-        set({ token: null, user: null, agentStatus: null });
+        set({ token: null, user: null, agentStatus: null, isLoggingOut: false });
     },
+
+    setLoggingOut: (val) => set({ isLoggingOut: val }),
 
     clearPasswordReset: () => {
         set((state) => {

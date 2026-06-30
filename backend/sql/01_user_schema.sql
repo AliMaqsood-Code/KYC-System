@@ -13,7 +13,6 @@ CREATE Table users(
     status VARCHAR(50) NOT NULL DEFAULT 'active' CHECK(status IN (
             'active',
             'inactive',
-            'suspended'
         )),
     password_reset_required BOOLEAN NOT NULL DEFAULT FALSE,
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,

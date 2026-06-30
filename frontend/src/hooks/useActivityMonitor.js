@@ -13,6 +13,7 @@ const useActivityMonitor = (isAuthenticated) => {
 
     const logout     = useAuthStore((state) => state.logout);
     const setNotification = useAuthStore((state) => state.setNotification);
+    const setLoggingOut = useAuthStore((state) => state.setLoggingOut);
 
     const clearTimers = () => {
         if (timerRef.current)   clearTimeout(timerRef.current);
@@ -21,16 +22,20 @@ const useActivityMonitor = (isAuthenticated) => {
 
     const handleAutoLogout = async () => {
         clearTimers();
+
+        const store = useAuthStore.getState();
+        if (store.isLoggingOut) return;
+        setLoggingOut(true);
+
         try {
             await logoutRequest();
-        } catch {
-            // clear local session regardless
+        } catch (err) {
         } finally {
             logout();
             setNotification('You were logged out due to inactivity.', 'warning');
             setTimeout(() => { window.location.href = '/login'; }, 1500);
         }
-    };
+    };  
 
     const resetTimers = () => {
         clearTimers();
