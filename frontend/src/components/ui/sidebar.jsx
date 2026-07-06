@@ -20,6 +20,8 @@ import {
     Terminal,
     ChevronRight,
     ChevronDown,
+    UserPlus,
+    Building2,
 } from 'lucide-react';
 import useAuthStore from '../../store/authStore';
 import { ROUTES } from '../../config/routes';
@@ -44,6 +46,13 @@ const NAV_GROUPS = [
             { label: 'Permissions', icon: ShieldCheck, roles: ['super_admin'] },
             { label: 'Teams', icon: UsersRound, roles: ['super_admin', 'admin'] },
             { label: 'Activity Logs', icon: ScrollText, roles: ['super_admin', 'admin'] },
+        ],
+    },
+    {
+        label: 'CLIENTS',
+        items: [
+            { label: 'Register Client', icon: UserPlus, path: ROUTES.registerClient, roles: ['super_admin'] },
+            { label: 'All Clients', icon: Building2, path: ROUTES.allClients, roles: ['super_admin'] },
         ],
     },
     {
