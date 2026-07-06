@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import ToastAlert from './components/ui/toastAlert';
 import useAuthStore from './store/authStore';
 import useClientAuthStore from './store/clientAuthStore';
@@ -12,11 +12,17 @@ import ForgotPassword from './pages/auth/forgotPassword';
 import AllAgents from './pages/admin/allAgents';
 import ClientLogin from './pages/client/auth/clientLogin';
 import { ANALYTICS_PREFIX } from './config/routes';
-import { CLIENT_ROUTES } from './config/routes';
+import { CLIENT_ROUTES, CLIENT_PREFIX } from './config/routes';
 import PageTitleUpdater from './components/pageTitleUpdater';
 import RegisterClient from './pages/admin/registerClient';
 import AllClients from './pages/admin/allClients';
 import ClientForgotPassword from './pages/client/auth/clientForgotPassword';
+
+const NotFoundRedirect = () => {
+    const location = useLocation();
+    const isClientPath = location.pathname.startsWith(CLIENT_PREFIX);
+    return <Navigate to={isClientPath ? CLIENT_ROUTES.clientLogin : '/login'} replace />;
+};
 
 function App() {
     const notification = useAuthStore((state) => state.notification);
@@ -60,7 +66,7 @@ function App() {
                     <Route path="register-client" element={<RegisterClient />} />
                 </Route>
                 <Route path={CLIENT_ROUTES.clientLogin} element={<ClientLogin />} />
-                <Route path="*" element={<Navigate to="/login" replace />} />
+                <Route path="*" element={<NotFoundRedirect />} />
             </Routes>
         </BrowserRouter>
     );

@@ -1,5 +1,5 @@
 export const ANALYTICS_PREFIX = '/analytics';
-export const CLIENT_PREFIX = '/portal';
+export const CLIENT_PREFIX = '/client-portal';
 
 export const ROUTES = {
     login: '/login',
