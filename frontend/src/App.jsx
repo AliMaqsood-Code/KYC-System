@@ -17,6 +17,10 @@ import PageTitleUpdater from './components/pageTitleUpdater';
 import RegisterClient from './pages/admin/registerClient';
 import AllClients from './pages/admin/allClients';
 import ClientForgotPassword from './pages/client/auth/clientForgotPassword';
+import ClientProtectedRoute from './routes/clientProtectedRoute';
+import ClientDashboardLayout from './components/client/clientDashboardLayout';
+import ClientDashboardHome from './pages/client/clientDashboardHome';
+import ClientChangePassword from './pages/client/auth/clientChangePassword';
 
 const NotFoundRedirect = () => {
     const location = useLocation();
@@ -64,6 +68,15 @@ function App() {
                     <Route path="agents" element={<AllAgents />} />
                     <Route path="clients" element={<AllClients />} />
                     <Route path="register-client" element={<RegisterClient />} />
+                </Route>
+                <Route path={CLIENT_PREFIX} element={
+                    <ClientProtectedRoute>
+                        <ClientDashboardLayout />
+                    </ClientProtectedRoute>
+                }>
+                    <Route index element={<Navigate to="dashboard" replace />} />
+                    <Route path="dashboard" element={<ClientDashboardHome />} />
+                    <Route path="change-password" element={<ClientChangePassword />} />
                 </Route>
                 <Route path={CLIENT_ROUTES.clientLogin} element={<ClientLogin />} />
                 <Route path="*" element={<NotFoundRedirect />} />

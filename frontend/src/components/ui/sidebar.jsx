@@ -77,7 +77,7 @@ const NAV_GROUPS = [
     {
         label: 'SYSTEM',
         items: [
-            { label: 'Settings', icon: Settings, 
+            { label: 'Account Settings', icon: Settings, 
                 children: [{
                     label: 'Change Password',
                     path: ROUTES.changePassword,
